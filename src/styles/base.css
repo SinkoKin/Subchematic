@@ -15,7 +15,8 @@
   --ink: var(--paper);
   --bg: var(--black);
 
-  --font-display: 'Space Grotesk Variable', 'Helvetica Neue', Helvetica, Arial, sans-serif;
+  --font-display: 'Anton', 'Arial Narrow', 'Helvetica Neue', Helvetica, sans-serif;
+  --font-body: 'Archivo Variable', 'Helvetica Neue', Helvetica, Arial, sans-serif;
   --font-mono: 'IBM Plex Mono', ui-monospace, 'SFMono-Regular', Menlo, monospace;
 
   --edge: clamp(1.25rem, 3.6vw, 3.5rem);
@@ -48,7 +49,7 @@ body {
   overflow-x: clip;
   background: var(--bg);
   color: var(--ink);
-  font-family: var(--font-display);
+  font-family: var(--font-body);
   font-size: clamp(1rem, 0.96rem + 0.2vw, 1.0625rem);
   font-weight: 400;
   line-height: 1.55;
@@ -100,9 +101,10 @@ h1,
 h2,
 h3,
 h4 {
-  font-weight: 500;
-  line-height: 0.92;
-  letter-spacing: -0.035em;
+  font-family: var(--font-display);
+  font-weight: 400;
+  line-height: 0.9;
+  letter-spacing: -0.012em;
   text-wrap: balance;
 }
 
@@ -184,22 +186,22 @@ main,
 
 .display {
   font-family: var(--font-display);
-  font-weight: 500;
-  letter-spacing: -0.045em;
+  font-weight: 400;
+  letter-spacing: -0.012em;
   line-height: 0.88;
   text-transform: uppercase;
 }
 
 .display--xl {
-  font-size: clamp(2.75rem, 9vw, 9.25rem);
+  font-size: clamp(3rem, 10vw, 10.5rem);
 }
 
 .display--lg {
-  font-size: clamp(2.5rem, 6.6vw, 7rem);
+  font-size: clamp(2.75rem, 7.4vw, 7.75rem);
 }
 
 .display--md {
-  font-size: clamp(2.1rem, 4.7vw, 4.75rem);
+  font-size: clamp(2.3rem, 5.2vw, 5.25rem);
 }
 
 .split-lines {
@@ -299,11 +301,11 @@ main,
 .wordmark {
   display: inline-flex;
   align-items: baseline;
-  font-family: var(--font-display);
-  font-weight: 600;
+  font-family: var(--font-body);
+  font-weight: 700;
   font-size: 1.15rem;
   line-height: 0.8;
-  letter-spacing: -0.055em;
+  letter-spacing: -0.045em;
   text-transform: uppercase;
   white-space: nowrap;
 }
@@ -365,17 +367,28 @@ main,
 
 .action {
   --action-bg: transparent;
-  --action-fg: currentColor;
+  --action-fg: var(--paper);
   --action-border: rgba(240, 239, 233, 0.34);
+  --action-fill: var(--paper);
+  --action-fill-fg: var(--black);
+  --action-badge-bg: rgba(240, 239, 233, 0.12);
+  --action-badge-fg: var(--paper);
+  --action-badge-hover-bg: var(--black);
+  --action-badge-hover-fg: var(--lime);
+  --action-scan: rgba(240, 239, 233, 0.14);
   position: relative;
+  isolation: isolate;
   display: inline-flex;
   align-items: center;
   justify-content: space-between;
-  gap: 1.5rem;
-  min-height: 3.25rem;
-  padding: 0.9rem 1.25rem;
+  gap: 1.75rem;
+  min-height: 3.4rem;
+  padding: 0.55rem 0.55rem 0.55rem 1.35rem;
+  overflow: hidden;
   border: 1px solid var(--action-border);
+  border-radius: 0.85rem;
   background: var(--action-bg);
+  background-clip: padding-box;
   color: var(--action-fg);
   font-family: var(--font-mono);
   font-size: 0.6563rem;
@@ -384,63 +397,134 @@ main,
   text-transform: uppercase;
   line-height: 1.2;
   transition:
-    background-color 0.35s var(--ease-expo),
     color 0.35s var(--ease-expo),
     border-color 0.35s var(--ease-expo);
 }
 
+.action::before,
+.action::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+}
+
+.action::before {
+  inset: -1px;
+  background: var(--action-fill);
+  transform: translateY(120%) skewY(-3deg);
+  transform-origin: 50% 100%;
+  transition: transform 0.55s var(--ease-expo);
+}
+
+.action::after {
+  background-image: repeating-linear-gradient(
+    -45deg,
+    transparent 0 10px,
+    var(--action-scan) 10px 11px
+  );
+  background-size: 220% 220%;
+  opacity: 0.55;
+  animation: action-scan 9s linear infinite;
+}
+
+@keyframes action-scan {
+  to {
+    background-position: 220% 0;
+  }
+}
+
+.action__label,
 .action__arrow {
-  width: 0.875rem;
-  height: 0.875rem;
+  position: relative;
+  z-index: 1;
+}
+
+.action__arrow {
+  width: 2.15rem;
+  height: 2.15rem;
   flex: 0 0 auto;
-  transition: transform 0.4s var(--ease-expo);
+  padding: 0.55rem;
+  border-radius: 50%;
+  background: var(--action-badge-bg);
+  color: var(--action-badge-fg);
+  transition:
+    transform 0.45s var(--ease-expo),
+    background-color 0.35s var(--ease-expo),
+    color 0.35s var(--ease-expo);
+}
+
+.action:hover,
+.action:focus-visible {
+  color: var(--action-fill-fg);
+  border-color: var(--action-fill);
+}
+
+.action:hover::before,
+.action:focus-visible::before {
+  transform: translateY(0) skewY(0);
 }
 
 .action:hover .action__arrow,
 .action:focus-visible .action__arrow {
-  transform: translate(2px, -2px);
+  transform: rotate(45deg);
+  background: var(--action-badge-hover-bg);
+  color: var(--action-badge-hover-fg);
 }
 
-.action--outline:hover,
-.action--outline:focus-visible {
-  background: var(--paper);
-  color: var(--black);
-  border-color: var(--paper);
+.action--outline {
+  --action-bg: rgba(240, 239, 233, 0.04);
 }
 
 .section--light .action--outline {
+  --action-bg: rgba(10, 10, 10, 0.035);
+  --action-fg: var(--black);
   --action-border: rgba(10, 10, 10, 0.34);
-}
-
-.section--light .action--outline:hover,
-.section--light .action--outline:focus-visible {
-  background: var(--black);
-  color: var(--paper);
-  border-color: var(--black);
+  --action-fill: var(--black);
+  --action-fill-fg: var(--paper);
+  --action-badge-bg: rgba(10, 10, 10, 0.08);
+  --action-badge-fg: var(--black);
+  --action-badge-hover-bg: var(--lime);
+  --action-badge-hover-fg: var(--black);
+  --action-scan: rgba(10, 10, 10, 0.12);
 }
 
 .action--lime {
   --action-bg: var(--lime);
   --action-fg: var(--black);
   --action-border: var(--lime);
-}
-
-.action--lime:hover,
-.action--lime:focus-visible {
-  background: transparent;
-  color: var(--lime);
+  --action-fill: var(--black);
+  --action-fill-fg: var(--lime);
+  --action-badge-bg: var(--black);
+  --action-badge-fg: var(--lime);
+  --action-badge-hover-bg: var(--lime);
+  --action-badge-hover-fg: var(--black);
+  --action-scan: rgba(10, 10, 10, 0.16);
 }
 
 .action--light {
   --action-bg: var(--paper);
   --action-fg: var(--black);
   --action-border: var(--paper);
+  --action-fill: var(--lime);
+  --action-fill-fg: var(--black);
+  --action-badge-bg: var(--black);
+  --action-badge-fg: var(--lime);
+  --action-badge-hover-bg: var(--black);
+  --action-badge-hover-fg: var(--lime);
+  --action-scan: rgba(10, 10, 10, 0.14);
 }
 
-.action--light:hover,
-.action--light:focus-visible {
-  background: transparent;
-  color: var(--paper);
+@media (prefers-reduced-motion: reduce) {
+  .action::after {
+    animation: none;
+  }
+
+  .action::before,
+  .action__arrow {
+    transition: none;
+  }
 }
 
 .text-link {
